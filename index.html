@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Mondrian Blocks 3D</title>
+  <meta name="description" content="Mondrian Blocks 3D: High-end interactive spatial packing puzzle with glossy 3D pieces, timer, 128 levels, and solutions.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2318181b%22/><rect x=%226%22 y=%226%22 width=%2254%22 height=%2254%22 fill=%22%23ff2a2a%22/><rect x=%2264%22 y=%226%22 width=%2230%22 height=%2230%22 fill=%22%232563eb%22/><rect x=%2264%22 y=%2240%22 width=%2230%22 height=%2254%22 fill=%22%23ffc700%22/><rect x=%226%22 y=%2264%22 width=%2254%22 height=%2230%22 fill=%22%23ffffff%22/></svg>">
+</head>
+<body>
+  <div id="app-container">
+    <!-- 3D WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <div class="brand-pill" id="brand-pill" title="Mondrian Blocks 3D">
+          <div class="brand-icon-quad">
+            <div class="quad-red"></div>
+            <div class="quad-blue"></div>
+            <div class="quad-white"></div>
+            <div class="quad-yellow"></div>
+          </div>
+          <span class="brand-text">MONDRIAN</span>
+          <span class="brand-badge">3D</span>
+        </div>
+
+        <div class="view-modes">
+          <button class="mode-btn active" id="btn-mode-3d">3D Angle</button>
+          <button class="mode-btn" id="btn-mode-2d">2D Top-Down</button>
+          <button class="mode-btn" id="btn-nav-theme" style="margin-left: 6px; border: 1px solid rgba(255,255,255,0.18);" title="Toggle Color Theme (Classic Mondrian / Spectrum Arcade) [M]">
+            <span>🎨 <strong>Spectrum</strong></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-center">
+        <div class="level-nav-pill">
+          <button id="btn-nav-prev" title="Previous Level (P)">❮</button>
+          <div class="level-dropdown-label" id="btn-open-levels" title="Select from 128 Levels">
+            <span id="level-display-name">Starter Level 1 (Card #1)</span>
+            <span>▾</span>
+          </div>
+          <button id="btn-nav-next" title="Next Level (N)">❯</button>
+        </div>
+
+        <button class="mode-btn" id="btn-see-solution" style="border:1px solid rgba(255,255,255,0.15);" title="See Verified Solution (S)">
+          <span>👁 See Solution</span>
+        </button>
+
+        <span class="level-diff-badge diff-Beginner" id="level-diff-tag">STARTER</span>
+      </div>
+
+      <div class="nav-right">
+        <div class="nav-stat-pill" id="timer-pill" title="Click to hide/show timer">
+          <span class="stat-icon">⏱</span>
+          <span id="timer-display-text">00:00.0</span>
+        </div>
+
+        <div class="nav-stat-pill" title="Placed Pieces">
+          <span class="stat-icon">🧩</span>
+          <span id="pieces-placed-count">0/8</span>
+        </div>
+
+        <div class="nav-stat-pill" title="Hints Used">
+          <span class="stat-icon">💡</span>
+          <span id="hints-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Left Sidebar (Matching Kanoodle 3D) -->
+    <aside class="left-sidebar">
+      <button class="sidebar-btn" id="btn-side-rotate" title="Rotate Piece 90° (R)">
+        <div class="btn-left-content">
+          <span class="btn-icon">↻</span>
+          <span>Rotate</span>
+        </div>
+        <span class="kbd-pill">R</span>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-flip" title="Rotate Piece 90° (F)">
+        <div class="btn-left-content">
+          <span class="btn-icon">⇄</span>
+          <span>Flip</span>
+        </div>
+        <span class="kbd-pill">F</span>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-studio" title="Cycle Studio Lighting & Themes">
+        <div class="btn-left-content">
+          <span class="btn-icon">💡</span>
+          <span>Studio</span>
+        </div>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-palette" title="Toggle Color Theme (Classic Mondrian / Spectrum Arcade) [M]">
+        <div class="btn-left-content">
+          <span class="btn-icon">🎨</span>
+          <span>Theme: <strong id="side-theme-name" style="color:#38bdf8;">Spectrum</strong></span>
+        </div>
+        <span class="kbd-pill">M</span>
+      </button>
+
+      <button class="sidebar-btn btn-hint-gold" id="btn-side-hint" title="Get a Hint (H)">
+        <div class="btn-left-content">
+          <span class="btn-icon">💡</span>
+          <span>Hint</span>
+        </div>
+        <span class="kbd-pill">H</span>
+      </button>
+
+      <button class="sidebar-btn btn-auto-solve" id="btn-side-auto-solve" title="Demonstrate Solution (S)">
+        <div class="btn-left-content">
+          <span class="btn-icon">⚡</span>
+          <span>Auto Solve</span>
+        </div>
+        <span class="kbd-pill">S</span>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-validate" title="Check if current placement is solvable">
+        <div class="btn-left-content">
+          <span class="btn-icon">🔍</span>
+          <span>Validate</span>
+        </div>
+      </button>
+
+      <button class="sidebar-btn btn-next-stage" id="btn-side-next" title="Play Next Stage">
+        <div class="btn-left-content">
+          <span class="btn-icon">⏭</span>
+          <span>Play Next</span>
+        </div>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-random" title="Random Challenge">
+        <div class="btn-left-content">
+          <span class="btn-icon">🎲</span>
+          <span>Random</span>
+        </div>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-reset" title="Reset Current Challenge">
+        <div class="btn-left-content">
+          <span class="btn-icon">↺</span>
+          <span>Reset</span>
+        </div>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-clear" title="Clear Pieces to Tray (C)">
+        <div class="btn-left-content">
+          <span class="btn-icon">🗑</span>
+          <span>Clear</span>
+        </div>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-sound" title="Toggle Music & SFX">
+        <div class="btn-left-content">
+          <span class="btn-icon">🔊</span>
+          <span>Sound</span>
+        </div>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-help" title="Rules & How to Play (?)">
+        <div class="btn-left-content">
+          <span class="btn-icon">❓</span>
+          <span>Help</span>
+        </div>
+      </button>
+    </aside>
+
+    <!-- Right-Side Floating Tools Rail -->
+    <div class="right-tool-rail">
+      <button class="tool-icon-btn" id="btn-tool-view" title="Toggle 2D / 3D Perspective">📐</button>
+      <button class="tool-icon-btn" id="btn-tool-reset-cam" title="Reset Camera View">🎯</button>
+      <button class="tool-icon-btn" id="btn-tool-timer" title="Toggle Timer Visibility">⏱</button>
+      <button class="tool-icon-btn" id="btn-tool-levels" title="View All 128 Levels">▦</button>
+    </div>
+
+    <!-- Bottom Piece Tray Drawer (Matching Kanoodle 3D) -->
+    <footer class="bottom-piece-tray" id="bottom-piece-tray">
+      <div class="tray-header">
+        <div class="tray-title" id="btn-toggle-tray" style="cursor: pointer;" title="Toggle Piece Tray">
+          <span>🎨</span>
+          <span>PIECE TRAY (8 COLOR BLOCKS)</span>
+          <span class="tray-toggle-arrow" id="tray-toggle-arrow">▾</span>
+        </div>
+        <div class="tray-instructions">
+          Click piece to pick up • Drag over board to place • Click outside box to cancel • Press <strong>R</strong> to rotate
+        </div>
+      </div>
+      <div class="pieces-cards-row" id="pieces-cards-container">
+        <!-- Generated dynamically in app.js -->
+      </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast">Ready</div>
+
+    <!-- Modals -->
+
+    <!-- Level Selector Modal -->
+    <div class="modal-overlay" id="levels-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">
+            <div class="brand-icon-quad" style="width:24px;height:24px;">
+              <div class="quad-red"></div>
+              <div class="quad-blue"></div>
+              <div class="quad-white"></div>
+              <div class="quad-yellow"></div>
+            </div>
+            Select Challenge (128 Levels)
+          </h2>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="tabs-container">
+            <button class="tab-btn active" data-filter="all">All (128)</button>
+            <button class="tab-btn" data-filter="Beginner">Starter / Beginner (1-22)</button>
+            <button class="tab-btn" data-filter="Advanced">Advanced (23-44)</button>
+            <button class="tab-btn" data-filter="Master">Master (45-66)</button>
+            <button class="tab-btn" data-filter="Grandmaster">Grandmaster (67-88)</button>
+            <button class="tab-btn" data-filter="Expert">Bonus: Expert (89-108)</button>
+            <button class="tab-btn" data-filter="Masterpiece">Bonus: Piet's Gallery (109-128)</button>
+          </div>
+          <div class="levels-grid" id="levels-grid-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div class="modal-overlay" id="victory-modal">
+      <div class="modal-card" style="max-width: 500px; text-align: center;">
+        <div class="modal-header" style="border:none;">
+          <div></div>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 10px 24px 28px;">
+          <div style="font-size: 3.5rem; margin-bottom: 8px;">🎉</div>
+          <h2 style="font-size: 1.8rem; font-weight: 900; color: #fff; margin-bottom: 8px;">MASTERPIECE COMPLETE!</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px;">
+            "Art is higher than reality and has no direct relation to reality."<br>
+            <strong>— Piet Mondrian</strong>
+          </p>
+          <div style="display:flex; justify-content:center; gap:16px; margin-bottom: 24px;">
+            <div style="background:rgba(255,255,255,0.06); padding:10px 20px; border-radius:12px; min-width:110px;">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Time</div>
+              <div style="font-size:1.3rem; font-weight:800; font-family:monospace; color:#fff;" id="victory-time-val">00:00.0</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.06); padding:10px 20px; border-radius:12px; min-width:110px;">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Best</div>
+              <div style="font-size:1.3rem; font-weight:800; font-family:monospace; color:#fff;" id="victory-best-val">00:00.0</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:12px;">
+            <button class="sidebar-btn" id="btn-victory-replay" style="width:auto; padding:10px 18px;">↺ Replay</button>
+            <button class="sidebar-btn btn-next-stage" id="btn-victory-next" style="width:auto; padding:10px 24px;">Next Stage ❯</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="help-modal">
+      <div class="modal-card" style="max-width: 600px;">
+        <div class="modal-header">
+          <h2 class="modal-title">How to Play Mondrian Blocks 3D</h2>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p style="color:var(--text-main); font-size:0.95rem; line-height:1.5; margin-bottom:14px;">
+            Inspired by the abstract geometric art of <strong>Piet Mondrian</strong> and the award-winning physical puzzle game.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="background:rgba(255,255,255,0.04); padding:12px; border-radius:10px;">
+              <strong style="color:var(--accent-gold);">1. The 3 Black Anchors</strong>
+              <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">Each challenge fixes 3 black starter blocks (1×1, 1×2, 1×3) on the 8×8 grid as obstacles.</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.04); padding:12px; border-radius:10px;">
+              <strong style="color:var(--accent-blue);">2. The 8 Color Blocks</strong>
+              <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">Pack all 8 colored pieces into the remaining space without overlapping or hanging over the edges.</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.04); padding:12px; border-radius:10px;">
+              <strong style="color:var(--accent-green);">3. Controls</strong>
+              <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">
+                • Click any piece in the <strong>staging bays</strong> or <strong>bottom tray</strong> to pick it up.<br>
+                • Hover over the board and click to place (or drag and drop).<br>
+                • Click outside the 8×8 box to cancel pickup.<br>
+                • Press <strong>R</strong> or <strong>F</strong> (or right-click) to rotate.<br>
+                • Press <strong>M</strong> to toggle between <strong>Classic Mondrian</strong> and <strong>Spectrum Arcade</strong> themes.<br>
+                • Click an already placed piece on the board to pick it back up.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Three.js, OrbitControls & Confetti with CDN Redundancy -->
+  <script src="three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="OrbitControls.js"></script>
+  <script src="confetti.browser.min.js"></script>
+
+  <!-- Game Scripts -->
+  <script src="levels.js"></script>
+  <script src="solver.js"></script>
+  <script src="audio.js"></script>
+  <script src="game3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
