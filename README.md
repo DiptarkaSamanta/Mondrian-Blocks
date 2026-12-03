@@ -4,6 +4,12 @@
 
 ![Mondrian Blocks 3D](screenshots/preview.jpg)
 
+--
+You can play Mondrian Blocks directly in your browser without installing anything:  
+👉 **[https://diptarkasamanta.github.io/Giiker-Super-Slide-3d/](https://diptarkasamanta.github.io/Giiker-Super-Slide-3d/)**
+
+---
+
 **An exquisite 3D spatial packing puzzle inspired by the geometric abstract art of Piet Mondrian and tactile award-winning brainteasers.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
