@@ -4,6 +4,7 @@
 
 ![Mondrian Blocks 3D](screenshots/preview.jpg)
 
+## 🌐 Play Online in Your Browser
 
 You can play Mondrian Blocks directly in your browser without installing anything:  
 👉 **[https://diptarkasamanta.github.io/Giiker-Super-Slide-3d/](https://diptarkasamanta.github.io/Giiker-Super-Slide-3d/)**
